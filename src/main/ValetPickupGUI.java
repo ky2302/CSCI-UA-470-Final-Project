@@ -14,6 +14,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
@@ -37,7 +38,7 @@ public class ValetPickupGUI {
 		this.previous = previous;
 		background = new JFrame("Retrieve Vehicle");
 		background.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		background.setBounds(100, 100, 840, 420);
+		background.setBounds(100, 100, 970, 420);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		background.setContentPane(contentPane);
@@ -74,12 +75,12 @@ public class ValetPickupGUI {
 		lot_lbl.setBounds(390, 48, 200, 16);
 		contentPane.add(lot_lbl);
 
-		lot_pnl = new JPanel(new GridLayout(0, 3, 8, 8));
+		lot_pnl = new JPanel(new GridLayout(0, 4, 8, 8));
 		JPanel lot_wrap = new JPanel(new FlowLayout(FlowLayout.LEFT));
 		lot_wrap.add(lot_pnl);
 		JScrollPane lot_scroll = new JScrollPane(lot_wrap);
 		lot_scroll.getVerticalScrollBar().setUnitIncrement(16);
-		lot_scroll.setBounds(390, 70, 425, 250);
+		lot_scroll.setBounds(390, 70, 550, 262);
 		contentPane.add(lot_scroll);
 
 		ticket_lbl = new JLabel("Enter ticket # to pickup");
@@ -148,8 +149,21 @@ public class ValetPickupGUI {
 			if (v == null) {
 				spot_lbls[i].setText("<html><center>Slot " + (i + 1) + "<br>(empty)</center></html>");
 			} else {
+				// long plates are shortened so they fit in the slot
+				String plate = v.getLicense_plate();
+				if (plate.length() > 10) {
+					plate = plate.substring(0, 9) + "\u2026";
+				}
+				// wide letters (e.g. WWWW) or a bigger font can still overflow: trim until it fits
+				FontMetrics fm = spot_lbls[i].getFontMetrics(spot_lbls[i].getFont());
+				int max_width = 120 - spot_lbls[i].getInsets().left - spot_lbls[i].getInsets().right - 6;
+				while (fm.stringWidth(plate) > max_width && plate.length() > 2) {
+					plate = plate.substring(0, plate.length() - 2) + "\u2026";
+				}
 				spot_lbls[i].setText("<html><center>Slot " + (i + 1) + "<br>Ticket #"
-						+ v.getTicketNum() + "<br>" + v.getLicense_plate() + "</center></html>");
+						+ v.getTicketNum() + "<br>" + plate + "</center></html>");
+				// blue = parked, green = awaiting pickup
+				spot_lbls[i].setBackground(new Color(204, 226, 255));
 				if (v.getStatus().equals("AWAITING PICKUP")) {
 					spot_lbls[i].setBackground(new Color(212, 237, 218));
 					model.addRow(new Object[] { v.getName(),

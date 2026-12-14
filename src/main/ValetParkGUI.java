@@ -1,5 +1,6 @@
 package main;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -9,6 +10,7 @@ import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
@@ -97,9 +99,27 @@ public class ValetParkGUI {
 			spot_btns[i] = new JButton();
 			spot_btns[i].setPreferredSize(new Dimension(120, 75));
 			if (lot[i] != null) {
+				// taken slots look like the other screens: blue = parked, green = awaiting pickup
+				spot_btns[i].setContentAreaFilled(false);
+				spot_btns[i].setOpaque(true);
+				spot_btns[i].setBorder(BorderFactory.createLineBorder(Color.BLACK));
+				// long plates are shortened so they fit in the slot
+				String plate = lot[i].getLicense_plate();
+				if (plate.length() > 10) {
+					plate = plate.substring(0, 9) + "\u2026";
+				}
+				// wide letters (e.g. WWWW) or a bigger font can still overflow: trim until it fits
+				FontMetrics fm = spot_btns[i].getFontMetrics(spot_btns[i].getFont());
+				int max_width = 120 - spot_btns[i].getInsets().left - spot_btns[i].getInsets().right - 6;
+				while (fm.stringWidth(plate) > max_width && plate.length() > 2) {
+					plate = plate.substring(0, plate.length() - 2) + "\u2026";
+				}
 				spot_btns[i].setText("<html><center>Slot " + (i + 1) + "<br>Ticket #"
-						+ lot[i].getTicketNum() + "<br>" + lot[i].getLicense_plate() + "</center></html>");
-				spot_btns[i].setBackground(new Color(225, 225, 225));
+						+ lot[i].getTicketNum() + "<br>" + plate + "</center></html>");
+				spot_btns[i].setBackground(new Color(204, 226, 255));
+				if (lot[i].getStatus().equals("AWAITING PICKUP")) {
+					spot_btns[i].setBackground(new Color(212, 237, 218));
+				}
 				final int taken = i + 1;
 				spot_btns[i].addActionListener(new ActionListener() {
 					public void actionPerformed(ActionEvent e) {

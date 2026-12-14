@@ -12,6 +12,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
@@ -35,7 +36,7 @@ public class ValetViewGUI {
 		this.previous = previous;
 		background = new JFrame("Key / Vehicle Directory");
 		background.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		background.setBounds(100, 100, 1080, 440);
+		background.setBounds(100, 100, 1145, 440);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		background.setContentPane(contentPane);
@@ -68,19 +69,19 @@ public class ValetViewGUI {
 		key_directory_tbl.getColumnModel().getColumn(3).setPreferredWidth(90);
 		key_directory_tbl.getColumnModel().getColumn(4).setPreferredWidth(280);
 		JScrollPane scroll = new JScrollPane(key_directory_tbl);
-		scroll.setBounds(20, 70, 590, 320);
+		scroll.setBounds(20, 70, 540, 320);
 		contentPane.add(scroll);
 
 		JLabel lot_lbl = new JLabel("Parking lot");
-		lot_lbl.setBounds(630, 48, 200, 16);
+		lot_lbl.setBounds(575, 48, 200, 16);
 		contentPane.add(lot_lbl);
 
-		lot_pnl = new JPanel(new GridLayout(0, 3, 8, 8));
+		lot_pnl = new JPanel(new GridLayout(0, 4, 8, 8));
 		JPanel lot_wrap = new JPanel(new FlowLayout(FlowLayout.LEFT));
 		lot_wrap.add(lot_pnl);
 		JScrollPane lot_scroll = new JScrollPane(lot_wrap);
 		lot_scroll.getVerticalScrollBar().setUnitIncrement(16);
-		lot_scroll.setBounds(630, 70, 425, 320);
+		lot_scroll.setBounds(575, 70, 550, 320);
 		contentPane.add(lot_scroll);
 	}
 
@@ -126,11 +127,28 @@ public class ValetViewGUI {
 			spot_lbls[i] = new JLabel("", SwingConstants.CENTER);
 			spot_lbls[i].setPreferredSize(new Dimension(120, 75));
 			spot_lbls[i].setBorder(BorderFactory.createLineBorder(Color.BLACK));
+			spot_lbls[i].setOpaque(true);
 			if (v == null) {
 				spot_lbls[i].setText("<html><center>Slot " + (i + 1) + "<br>(empty)</center></html>");
 			} else {
+				// long plates are shortened so they fit in the slot
+				String plate = v.getLicense_plate();
+				if (plate.length() > 10) {
+					plate = plate.substring(0, 9) + "\u2026";
+				}
+				// wide letters (e.g. WWWW) or a bigger font can still overflow: trim until it fits
+				FontMetrics fm = spot_lbls[i].getFontMetrics(spot_lbls[i].getFont());
+				int max_width = 120 - spot_lbls[i].getInsets().left - spot_lbls[i].getInsets().right - 6;
+				while (fm.stringWidth(plate) > max_width && plate.length() > 2) {
+					plate = plate.substring(0, plate.length() - 2) + "\u2026";
+				}
 				spot_lbls[i].setText("<html><center>Slot " + (i + 1) + "<br>Ticket #"
-						+ v.getTicketNum() + "<br>" + v.getLicense_plate() + "</center></html>");
+						+ v.getTicketNum() + "<br>" + plate + "</center></html>");
+				// blue = parked, green = awaiting pickup
+				spot_lbls[i].setBackground(new Color(204, 226, 255));
+				if (v.getStatus().equals("AWAITING PICKUP")) {
+					spot_lbls[i].setBackground(new Color(212, 237, 218));
+				}
 			}
 			lot_pnl.add(spot_lbls[i]);
 		}
