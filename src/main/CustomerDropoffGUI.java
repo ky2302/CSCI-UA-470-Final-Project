@@ -14,7 +14,9 @@ import java.awt.event.ActionListener;
 public class CustomerDropoffGUI {
 
 	private JFrame background;
+	private JFrame previous;
 	private JPanel contentPane;
+	private JButton back_btn;
 	private JLabel title_lbl;
 	private JLabel name_lbl;
 	private JTextField name_txt;
@@ -25,43 +27,53 @@ public class CustomerDropoffGUI {
 	private JButton submit_btn;
 	private JLabel confirm_lbl;
 
-	public CustomerDropoffGUI() {
-		background = new JFrame("Drop Off Car");
-		background.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		background.setBounds(160, 160, 450, 360);
+	public CustomerDropoffGUI(JFrame previous) {
+		this.previous = previous;
+		background = new JFrame("Drop Off Vehicle");
+		background.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		background.setBounds(100, 100, 450, 360);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		background.setContentPane(contentPane);
 		contentPane.setLayout(null);
 
-		title_lbl = new JLabel("Drop off your car", SwingConstants.CENTER);
-		title_lbl.setBounds(0, 20, 450, 16);
+		back_btn = new JButton("← Back");
+		back_btn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				go_back();
+			}
+		});
+		back_btn.setBounds(10, 10, 90, 26);
+		contentPane.add(back_btn);
+
+		title_lbl = new JLabel("Drop off your vehicle", SwingConstants.CENTER);
+		title_lbl.setBounds(110, 30, 230, 16);
 		contentPane.add(title_lbl);
 
 		name_lbl = new JLabel("Name");
-		name_lbl.setBounds(60, 65, 100, 16);
+		name_lbl.setBounds(60, 75, 100, 16);
 		contentPane.add(name_lbl);
 
 		name_txt = new JTextField();
-		name_txt.setBounds(170, 60, 200, 26);
+		name_txt.setBounds(170, 70, 200, 26);
 		contentPane.add(name_txt);
 		name_txt.setColumns(10);
 
-		type_lbl = new JLabel("Car type");
-		type_lbl.setBounds(60, 105, 100, 16);
+		type_lbl = new JLabel("Vehicle type");
+		type_lbl.setBounds(60, 115, 100, 16);
 		contentPane.add(type_lbl);
 
 		type_txt = new JTextField();
-		type_txt.setBounds(170, 100, 200, 26);
+		type_txt.setBounds(170, 110, 200, 26);
 		contentPane.add(type_txt);
 		type_txt.setColumns(10);
 
 		license_lbl = new JLabel("License #");
-		license_lbl.setBounds(60, 145, 100, 16);
+		license_lbl.setBounds(60, 155, 100, 16);
 		contentPane.add(license_lbl);
 
 		license_txt = new JTextField();
-		license_txt.setBounds(170, 140, 200, 26);
+		license_txt.setBounds(170, 150, 200, 26);
 		contentPane.add(license_txt);
 		license_txt.setColumns(10);
 
@@ -82,21 +94,28 @@ public class CustomerDropoffGUI {
 				submit_btn.setEnabled(false);
 			}
 		});
-		submit_btn.setBounds(165, 185, 117, 29);
+		submit_btn.setBounds(165, 195, 117, 29);
 		contentPane.add(submit_btn);
 
 		confirm_lbl = new JLabel("");
-		confirm_lbl.setBounds(60, 225, 330, 80);
+		confirm_lbl.setBounds(60, 235, 330, 80);
 		contentPane.add(confirm_lbl);
 	}
 
 	public int dropoff(String name, String license, String type) {
-		VehicleManager vm = new VehicleManager();
+		VehicleManager vm = VehicleManager.get_instance();
 		int ticket_num = vm.new_dropoff(name, license, type);
 		return ticket_num;
 	}
 
 	public void show() {
+		background.setLocation(previous.getLocation());
+		previous.setVisible(false);
 		background.setVisible(true);
+	}
+
+	public void go_back() {
+		background.dispose();
+		previous.setVisible(true);
 	}
 }

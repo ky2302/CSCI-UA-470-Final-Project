@@ -50,12 +50,12 @@ public class StartGUI {
 	}
 
 	public void select_valet() {
-		ValetMainGUI vgui = new ValetMainGUI();
+		ValetMainGUI vgui = new ValetMainGUI(background);
 		vgui.show();
 	}
 
 	public void select_customer() {
-		CustomerMainGUI cgu = new CustomerMainGUI();
+		CustomerMainGUI cgu = new CustomerMainGUI(background);
 		cgu.show();
 	}
 

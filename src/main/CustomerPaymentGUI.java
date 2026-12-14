@@ -14,7 +14,9 @@ import java.awt.event.ActionListener;
 public class CustomerPaymentGUI {
 
 	private JFrame background;
+	private JFrame previous;
 	private JPanel contentPane;
+	private JButton back_btn;
 	private JLabel title_lbl;
 	private JLabel amount_lbl;
 	private JLabel vehicle_lbl;
@@ -29,51 +31,61 @@ public class CustomerPaymentGUI {
 	private double fee;
 	private Vehicle vehicle;
 
-	public CustomerPaymentGUI() {
+	public CustomerPaymentGUI(JFrame previous) {
+		this.previous = previous;
 		background = new JFrame("Payment");
-		background.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		background.setBounds(190, 190, 450, 360);
+		background.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		background.setBounds(100, 100, 450, 360);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		background.setContentPane(contentPane);
 		contentPane.setLayout(null);
 
+		back_btn = new JButton("← Back");
+		back_btn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				go_back();
+			}
+		});
+		back_btn.setBounds(10, 10, 90, 26);
+		contentPane.add(back_btn);
+
 		title_lbl = new JLabel("Payment", SwingConstants.CENTER);
-		title_lbl.setBounds(0, 20, 450, 16);
+		title_lbl.setBounds(110, 30, 230, 16);
 		contentPane.add(title_lbl);
 
 		amount_lbl = new JLabel("", SwingConstants.CENTER);
-		amount_lbl.setBounds(0, 50, 450, 16);
+		amount_lbl.setBounds(0, 60, 450, 16);
 		contentPane.add(amount_lbl);
 
 		vehicle_lbl = new JLabel("", SwingConstants.CENTER);
-		vehicle_lbl.setBounds(0, 72, 450, 16);
+		vehicle_lbl.setBounds(0, 82, 450, 16);
 		contentPane.add(vehicle_lbl);
 
 		card_num_lbl = new JLabel("Card number");
-		card_num_lbl.setBounds(60, 115, 100, 16);
+		card_num_lbl.setBounds(60, 125, 100, 16);
 		contentPane.add(card_num_lbl);
 
 		card_num_txt = new JTextField();
-		card_num_txt.setBounds(170, 110, 200, 26);
+		card_num_txt.setBounds(170, 120, 200, 26);
 		contentPane.add(card_num_txt);
 		card_num_txt.setColumns(10);
 
 		card_cvv_lbl = new JLabel("CVV");
-		card_cvv_lbl.setBounds(60, 155, 100, 16);
+		card_cvv_lbl.setBounds(60, 165, 100, 16);
 		contentPane.add(card_cvv_lbl);
 
 		card_cvv_txt = new JTextField();
-		card_cvv_txt.setBounds(170, 150, 200, 26);
+		card_cvv_txt.setBounds(170, 160, 200, 26);
 		contentPane.add(card_cvv_txt);
 		card_cvv_txt.setColumns(10);
 
 		card_exp_lbl = new JLabel("Expiry (MM/YY)");
-		card_exp_lbl.setBounds(60, 195, 110, 16);
+		card_exp_lbl.setBounds(60, 205, 110, 16);
 		contentPane.add(card_exp_lbl);
 
 		card_exp_txt = new JTextField();
-		card_exp_txt.setBounds(170, 190, 200, 26);
+		card_exp_txt.setBounds(170, 200, 200, 26);
 		contentPane.add(card_exp_txt);
 		card_exp_txt.setColumns(10);
 
@@ -90,7 +102,7 @@ public class CustomerPaymentGUI {
 				pay(cardNum, cardCVV, cardEXP);
 			}
 		});
-		pay_btn.setBounds(165, 235, 117, 29);
+		pay_btn.setBounds(165, 245, 117, 29);
 		contentPane.add(pay_btn);
 
 		receipt_lbl = new JLabel("", SwingConstants.CENTER);
@@ -99,17 +111,19 @@ public class CustomerPaymentGUI {
 	}
 
 	public void show(int ticketNum) {
-		VehicleManager vm = new VehicleManager();
+		VehicleManager vm = VehicleManager.get_instance();
 		Vehicle v = vm.get_vehicle(ticketNum);
 		// error handling (kept in code, left off the sequence diagram)
 		if (v == null || !v.getStatus().equals("PARKED")) {
-			JOptionPane.showMessageDialog(null,
-					"Ticket #" + ticketNum + " does not match a parked car.");
+			JOptionPane.showMessageDialog(previous,
+					"Ticket #" + ticketNum + " does not match a parked vehicle.");
 			return;
 		}
 		FeeCalculator fc = new FeeCalculator();
 		double fee = fc.calculateFee(ticketNum);
 		render(fee, v);
+		background.setLocation(previous.getLocation());
+		previous.setVisible(false);
 		background.setVisible(true);
 	}
 
@@ -124,9 +138,14 @@ public class CustomerPaymentGUI {
 	public void pay(String cardNum, String cardCVV, String cardEXP) {
 		PaymentGateway pgw = new PaymentGateway();
 		pgw.submit_payment(cardNum, cardCVV, cardEXP, fee);
-		VehicleManager vm = new VehicleManager();
+		VehicleManager vm = VehicleManager.get_instance();
 		vm.set_status(vehicle, "AWAITING PICKUP");
 		display_receipt();
+	}
+
+	public void go_back() {
+		background.dispose();
+		previous.setVisible(true);
 	}
 
 	private void display_receipt() {
@@ -141,6 +160,6 @@ public class CustomerPaymentGUI {
 		pay_btn.setVisible(false);
 		title_lbl.setText("Receipt");
 		receipt_lbl.setText("<html><center>Amount paid: $" + String.format("%.2f", fee)
-				+ "<br><br>The valet will bring you your car shortly.</center></html>");
+				+ "<br><br>The valet will bring you your vehicle shortly.</center></html>");
 	}
 }
