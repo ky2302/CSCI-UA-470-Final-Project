@@ -54,7 +54,7 @@ public class ValetParkGUI {
 		message_lbl.setBounds(110, 68, 380, 16);
 		contentPane.add(message_lbl);
 
-		// spots sit in a grid that scrolls when the lot is large
+
 		lot_pnl = new JPanel(new GridLayout(0, 4, 8, 8));
 		JPanel lot_wrap = new JPanel(new FlowLayout(FlowLayout.LEFT));
 		lot_wrap.add(lot_pnl);
@@ -99,16 +99,16 @@ public class ValetParkGUI {
 			spot_btns[i] = new JButton();
 			spot_btns[i].setPreferredSize(new Dimension(120, 75));
 			if (lot[i] != null) {
-				// taken slots look like the other screens: blue = parked, green = awaiting pickup
+	
 				spot_btns[i].setContentAreaFilled(false);
 				spot_btns[i].setOpaque(true);
 				spot_btns[i].setBorder(BorderFactory.createLineBorder(Color.BLACK));
-				// long plates are shortened so they fit in the slot
+
 				String plate = lot[i].getLicense_plate();
 				if (plate.length() > 10) {
 					plate = plate.substring(0, 9) + "\u2026";
 				}
-				// wide letters (e.g. WWWW) or a bigger font can still overflow: trim until it fits
+
 				FontMetrics fm = spot_btns[i].getFontMetrics(spot_btns[i].getFont());
 				int max_width = 120 - spot_btns[i].getInsets().left - spot_btns[i].getInsets().right - 6;
 				while (fm.stringWidth(plate) > max_width && plate.length() > 2) {

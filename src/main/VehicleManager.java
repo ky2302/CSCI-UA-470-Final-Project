@@ -3,7 +3,6 @@ package main;
 import java.util.ArrayList;
 import java.util.List;
 
-// Singleton: every class shares the one VehicleManager from get_instance()
 public class VehicleManager {
 	private static VehicleManager instance;
 	public static final int LOT_SIZE = 12;
@@ -34,7 +33,7 @@ public class VehicleManager {
 		return parking_lot;
 	}
 
-	// vehicle with status "AWAITING PARKING" and the lowest ticket number
+
 	public Vehicle get_next_to_park() {
 		for (Vehicle v : all_vehicles) {
 			if (v.getStatus().equals("AWAITING PARKING")) {
@@ -60,7 +59,7 @@ public class VehicleManager {
 
 	public void set_status(Vehicle vehicle, String status) {
 		vehicle.setStatus(status);
-		// a picked-up vehicle leaves the lot, so its spot opens up again
+
 		if (status.equals("PICKED UP")) {
 			for (int i = 0; i < parking_lot.length; i++) {
 				if (parking_lot[i] == vehicle) {

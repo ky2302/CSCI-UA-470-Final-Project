@@ -113,7 +113,7 @@ public class CustomerPaymentGUI {
 	public void show(int ticketNum) {
 		VehicleManager vm = VehicleManager.get_instance();
 		Vehicle v = vm.get_vehicle(ticketNum);
-		// error handling (kept in code, left off the sequence diagram)
+	
 		if (v == null || !v.getStatus().equals("PARKED")) {
 			JOptionPane.showMessageDialog(previous,
 					"Ticket #" + ticketNum + " does not match a parked vehicle.");

@@ -120,7 +120,7 @@ public class ValetPickupGUI {
 
 	public void pickup_vehicle(int ticket_num) {
 		VehicleManager vm = VehicleManager.get_instance();
-		// error handling (kept in code, left off the sequence diagram)
+
 		Vehicle v = vm.get_vehicle(ticket_num);
 		if (v == null || !v.getStatus().equals("AWAITING PICKUP")) {
 			JOptionPane.showMessageDialog(background,
@@ -149,12 +149,12 @@ public class ValetPickupGUI {
 			if (v == null) {
 				spot_lbls[i].setText("<html><center>Slot " + (i + 1) + "<br>(empty)</center></html>");
 			} else {
-				// long plates are shortened so they fit in the slot
+
 				String plate = v.getLicense_plate();
 				if (plate.length() > 10) {
 					plate = plate.substring(0, 9) + "\u2026";
 				}
-				// wide letters (e.g. WWWW) or a bigger font can still overflow: trim until it fits
+
 				FontMetrics fm = spot_lbls[i].getFontMetrics(spot_lbls[i].getFont());
 				int max_width = 120 - spot_lbls[i].getInsets().left - spot_lbls[i].getInsets().right - 6;
 				while (fm.stringWidth(plate) > max_width && plate.length() > 2) {
@@ -162,7 +162,7 @@ public class ValetPickupGUI {
 				}
 				spot_lbls[i].setText("<html><center>Slot " + (i + 1) + "<br>Ticket #"
 						+ v.getTicketNum() + "<br>" + plate + "</center></html>");
-				// blue = parked, green = awaiting pickup
+
 				spot_lbls[i].setBackground(new Color(204, 226, 255));
 				if (v.getStatus().equals("AWAITING PICKUP")) {
 					spot_lbls[i].setBackground(new Color(212, 237, 218));
